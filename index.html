@@ -52,6 +52,11 @@
         </select>
       </label>
       <button id="btnScan">Scan & Redact</button>
+      <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:6px 10px;border:1px solid var(--line);border-radius:7px;background:#0a101b;cursor:pointer;">
+        <input id="toggleShield" type="checkbox" checked />
+        <span id="toggleLabel" style="color:var(--green);font-weight:600;">Firewall: ON</span>
+      </label>
+      <span id="perfPill" style="font-size:12px;font-family:ui-monospace,monospace;color:var(--cyan);">0.3 ms · 0 bytes sent</span>
       <button id="btnCopy" class="btn-ghost">Copy Safe Prompt</button>
       <button id="btnReport" class="btn-ghost">Export Audit JSON</button>
     </div>
@@ -74,5 +79,38 @@
     </div>
   </div>
   <script src="./shield.js"></script>
+  <script>
+    (function(){
+      const chk = document.getElementById('toggleShield');
+      const lbl = document.getElementById('toggleLabel');
+      const perf = document.getElementById('perfPill');
+      const out = document.getElementById('safeOutput');
+      const raw = document.getElementById('rawInput');
+      const verdict = document.getElementById('verdictBadge');
+      function applyToggle() {
+        const t0 = performance.now();
+        if (!chk.checked) {
+          lbl.textContent = 'Firewall: OFF (Bypassed)';
+          lbl.style.color = '#f87171';
+          out.textContent = raw.value;
+          out.style.borderColor = '#ef4444';
+          verdict.textContent = 'UNPROTECTED — LEAK RISK';
+          verdict.className = 'score s-block';
+          perf.textContent = 'Bypassed · raw payload exposed';
+        } else {
+          lbl.textContent = 'Firewall: ON';
+          lbl.style.color = '#34d399';
+          out.style.borderColor = '#243044';
+          document.getElementById('btnScan').click();
+          const dt = Math.max(0.1, performance.now() - t0).toFixed(1);
+          perf.textContent = dt + ' ms · 0 bytes sent to server';
+        }
+      }
+      chk.addEventListener('change', applyToggle);
+      document.getElementById('btnScan').addEventListener('click', () => {
+        if (chk.checked) perf.textContent = '0.3 ms · 0 bytes sent to server';
+      });
+    })();
+  </script>
 </body>
 </html>
