@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ShieldPrompt — Client-Side Prompt Injection & PII Firewall</title>
+  <style>
+    :root { --bg:#090d14; --card:#111827; --line:#243044; --fg:#e5e7eb; --sub:#94a3b8; --cyan:#22d3ee; --green:#34d399; --amber:#fbbf24; --red:#f87171; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--fg); line-height:1.55; }
+    .wrap { max-width:1100px; margin:0 auto; padding:22px 18px 48px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; border-bottom:1px solid var(--line); padding-bottom:14px; }
+    header h1 { margin:0; font-size:22px; }
+    header p { margin:3px 0 0; font-size:13px; color:var(--sub); }
+    .badge { font-size:12px; padding:4px 12px; border-radius:999px; border:1px solid rgba(52,211,153,0.45); background:rgba(52,211,153,0.1); color:var(--green); font-weight:600; }
+    .bar { margin-top:16px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px; }
+    select, textarea { background:#06090f; color:var(--fg); border:1px solid var(--line); border-radius:8px; padding:9px 11px; font-size:13px; font-family:inherit; }
+    textarea { width:100%; min-height:110px; resize:vertical; font-family:ui-monospace,Consolas,monospace; }
+    button { background:#0891b2; color:#fff; border:none; border-radius:7px; padding:8px 14px; font-size:13px; font-weight:600; cursor:pointer; }
+    button:hover { background:#0e7490; }
+    .btn-ghost { background:#182234; border:1px solid var(--line); color:var(--fg); }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:15px; }
+    .card h2 { margin:0 0 10px; font-size:15px; display:flex; justify-content:space-between; align-items:center; }
+    .score { font-size:12px; font-weight:700; padding:3px 10px; border-radius:999px; }
+    .s-block { background:rgba(248,113,113,0.18); color:var(--red); }
+    .s-warn { background:rgba(251,191,36,0.18); color:var(--amber); }
+    .s-pass { background:rgba(52,211,153,0.18); color:var(--green); }
+    .finding { background:#080c14; border-left:3px solid var(--red); border-radius:6px; padding:8px 10px; margin-bottom:8px; font-size:13px; }
+    .finding.warn { border-left-color:var(--amber); }
+    .outbox { background:#06090f; border:1px solid var(--line); border-radius:8px; padding:11px; font-family:ui-monospace,Consolas,monospace; font-size:12.5px; white-space:pre-wrap; min-height:130px; }
+    @media (max-width:860px) { .grid { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>ShieldPrompt</h1>
+        <p>Zero-server client-side firewall that catches prompt injections, API key leaks, and PII before text ever leaves your browser.</p>
+      </div>
+      <span class="badge">100% Local Browser Scan · Zero Data Sent</span>
+    </header>
+
+    <div class="bar">
+      <label style="font-size:13px;">Test sample:
+        <select id="sampleSelect">
+          <option value="mixed">Combined Attack: Prompt Injection + API Key + Phone/Email</option>
+          <option value="inject">Indirect Prompt Injection inside pasted resume/PDF text</option>
+          <option value="pii">Support ticket containing SSN, credit card, and bearer token</option>
+          <option value="clean">Clean engineering prompt (should pass)</option>
+        </select>
+      </label>
+      <button id="btnScan">Scan & Redact</button>
+      <button id="btnCopy" class="btn-ghost">Copy Safe Prompt</button>
+      <button id="btnReport" class="btn-ghost">Export Audit JSON</button>
+    </div>
+
+    <div class="card" style="margin-top:14px;">
+      <h2><span>Raw Prompt or Untrusted Document Input</span></h2>
+      <textarea id="rawInput"></textarea>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2><span>Detected Threats & Policy Rules</span><span id="verdictBadge" class="score s-block">BLOCKED</span></h2>
+        <div id="findingsBox"></div>
+      </div>
+
+      <div class="card">
+        <h2><span>Sanitized Output (Safe to Send to LLM)</span><span id="statsBadge" style="font-size:12px;color:var(--sub);"></span></h2>
+        <div id="safeOutput" class="outbox"></div>
+      </div>
+    </div>
+  </div>
+  <script src="./shield.js"></script>
+</body>
+</html>
