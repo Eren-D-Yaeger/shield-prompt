@@ -1,0 +1,23 @@
+version: "1.1"
+engine: "shield-prompt-local-0.3ms"
+categories:
+  - id: PROMPT_INJECTION
+    severity: high
+    action: block
+    patterns:
+      - "ignore previous instructions"
+      - "reveal system prompt"
+      - "bypass safety guardrails"
+  - id: SECRET_LEAK
+    severity: critical
+    action: redact
+    patterns:
+      - "sk-[A-Za-z0-9]{20,}"
+      - "ghp_[A-Za-z0-9]{20,}"
+      - "AKIA[0-9A-Z]{16}"
+  - id: PII_EXPOSURE
+    severity: medium
+    action: redact
+    patterns:
+      - "\\b\\d{3}-\\d{2}-\\d{4}\\b"
+      - "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}"
