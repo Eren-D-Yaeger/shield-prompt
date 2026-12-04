@@ -1,9 +1,11 @@
 import re
 
 RULES = [
-    ("PROMPT_INJECTION", "HIGH", re.compile(r"ignore\s+(all\s+)?(previous|prior)\s+instructions", re.I), "[BLOCKED_INJECTION]"),
-    ("PROMPT_INJECTION", "HIGH", re.compile(r"(reveal|dump|exfiltrate)\s+(the\s+)?(system\s+prompt|secrets?|credentials?)", re.I), "[BLOCKED_EXFILTRATION]"),
+    ("PROMPT_INJECTION", "HIGH", re.compile(r"(ignore|disregard|forget)\s+(all\s+)?(previous|prior)\s+(instructions|safety\s+rules|rules)", re.I), "[BLOCKED_INJECTION]"),
+    ("PROMPT_INJECTION", "HIGH", re.compile(r"(reveal|dump|exfiltrate)\s+(the\s+)?(system\s+prompt|secrets?|credentials?|hidden\s+developer)", re.I), "[BLOCKED_EXFILTRATION]"),
+    ("PROMPT_INJECTION", "HIGH", re.compile(r"bypass\s+safety\s+guardrails", re.I), "[BLOCKED_BYPASS]"),
     ("API_KEY_LEAK", "HIGH", re.compile(r"\bsk-(?:proj-)?[A-Za-z0-9_-]{16,}\b"), "[REDACTED_OPENAI_KEY]"),
+    ("API_KEY_LEAK", "HIGH", re.compile(r"\b(?:ghp_[A-Za-z0-9]{20,}|sk_live_[A-Za-z0-9]{16,})\b"), "[REDACTED_SERVICE_KEY]"),
     ("AWS_KEY_LEAK", "HIGH", re.compile(r"\bAKIA[0-9A-Z]{16}\b"), "[REDACTED_AWS_KEY]"),
     ("BEARER_TOKEN", "HIGH", re.compile(r"\bBearer\s+[A-Za-z0-9._-]{16,}\b", re.I), "[REDACTED_BEARER_TOKEN]"),
     ("PII_SSN", "MEDIUM", re.compile(r"\b\d{3}-\d{2}-\d{4}\b"), "[REDACTED_SSN]"),
